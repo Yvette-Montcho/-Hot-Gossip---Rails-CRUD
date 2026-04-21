@@ -185,7 +185,7 @@ hot-gossip-rails-crud/
 
 | Méthode HTTP | URL | Action | Description |
 |---|---|---|---|
-| GET | `/` | `gossips#index` | Page d'accueil — liste des gossips |
+| GET | `/` | `gossips#index` | Page d'accueil - liste des gossips |
 | GET | `/gossips/new` | `gossips#new` | Formulaire de création |
 | POST | `/gossips` | `gossips#create` | Créer un gossip |
 | GET | `/gossips/:id` | `gossips#show` | Détail d'un gossip |
@@ -221,7 +221,7 @@ rails db:seed
 
 ## 📚 Ressources pédagogiques
 
-- [Rails Guides — Getting Started](https://guides.rubyonrails.org/getting_started.html)
+- [Rails Guides - Getting Started](https://guides.rubyonrails.org/getting_started.html)
 - [Vidéo CRUD de Grafikart](https://www.grafikart.fr/)
 - [Documentation Bootstrap 5](https://getbootstrap.com/docs/5.3/)
 - [Bootstrap Icons](https://icons.getbootstrap.com/)
@@ -230,9 +230,9 @@ rails db:seed
 
 ## 🎓 Contexte pédagogique
 
-Projet réalisé dans le cadre de la formation **ETP4A — Semaine 6, Jour 3**.
+Projet réalisé dans le cadre de la formation **ETP4A - Semaine 6, Jour 3**.
 Objectif : maîtriser l'implémentation d'un CRUD complet avec des ressources imbriquées en Ruby on Rails.
 
 ---
 
-*Fait avec ❤️ et Ruby on Rails — The Big Project : Full CRUD*
+*Fait avec ❤️ et Ruby on Rails - The Big Project : Full CRUD*
