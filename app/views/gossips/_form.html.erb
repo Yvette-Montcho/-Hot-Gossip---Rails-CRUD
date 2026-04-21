@@ -1,0 +1,119 @@
+<%# app/views/gossips/_form.html.erb — Partial partagé entre new.html.erb et edit.html.erb %>
+<%# Un partial est un fragment de vue réutilisable (commence par underscore dans le nom de fichier) %>
+<%# La variable locale `gossip` est passée depuis la vue appelante %>
+
+<%# `form_with` génère un formulaire HTML adapté au modèle (POST pour new, PATCH pour edit) %>
+<%# `local: true` désactive Turbo pour un comportement classique de soumission de formulaire %>
+<%= form_with model: gossip, local: true, class: "needs-validation" do |form| %>
+
+  <%# ──── BLOC D'ERREURS ────────────────────────────────────────────────────── %>
+  <%# Affiche les erreurs de validation Rails si le formulaire a été soumis avec des données invalides %>
+  <% if gossip.errors.any? %>
+    <div class="alert alert-danger mb-4">
+      <h6 class="fw-bold mb-2">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <%# Affiche le nombre d'erreurs avec accord singulier/pluriel %>
+        <%= pluralize(gossip.errors.count, "erreur empêche", "erreurs empêchent") %> la sauvegarde :
+      </h6>
+      <ul class="mb-0">
+        <%# Liste chaque message d'erreur sous forme de puce %>
+        <% gossip.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+  <%# ──── FIN BLOC D'ERREURS ─────────────────────────────────────────────── %>
+
+  <%# ──── CHAMP TITRE ──────────────────────────────────────────────────────── %>
+  <div class="mb-3">
+    <%# Label du champ titre %>
+    <%= form.label :title, "Titre du potin", class: "form-label fw-semibold" %>
+
+    <%# Champ texte pour le titre %>
+    <%= form.text_field :title,
+          class: "form-control #{'is-invalid' if gossip.errors[:title].any?}",
+          placeholder: "Ex : Le scandale qui secoue le quartier...",
+          maxlength: 200 %>
+
+    <%# Message d'aide sous le champ %>
+    <div class="form-text">Maximum 200 caractères.</div>
+
+    <%# Affiche le message d'erreur spécifique au champ titre si présent %>
+    <% if gossip.errors[:title].any? %>
+      <div class="invalid-feedback d-block">
+        <%= gossip.errors[:title].join(", ") %>
+      </div>
+    <% end %>
+  </div>
+  <%# ──── FIN CHAMP TITRE ───────────────────────────────────────────────────── %>
+
+  <%# ──── CHAMP CONTENU ─────────────────────────────────────────────────────── %>
+  <div class="mb-3">
+    <%# Label du champ contenu %>
+    <%= form.label :content, "Le potin en détail", class: "form-label fw-semibold" %>
+
+    <%# Zone de texte multiligne pour le corps du gossip %>
+    <%= form.text_area :content,
+          class: "form-control #{'is-invalid' if gossip.errors[:content].any?}",
+          rows: 6,
+          placeholder: "Raconte tout ce que tu sais, avec tous les détails croustillants..." %>
+
+    <%# Affiche le message d'erreur spécifique au champ contenu si présent %>
+    <% if gossip.errors[:content].any? %>
+      <div class="invalid-feedback d-block">
+        <%= gossip.errors[:content].join(", ") %>
+      </div>
+    <% end %>
+  </div>
+  <%# ──── FIN CHAMP CONTENU ─────────────────────────────────────────────────── %>
+
+  <%# ──── SÉLECTION DES TAGS (BONUS) ──────────────────────────────────────── %>
+  <div class="mb-4">
+    <%# Label de la section tags %>
+    <label class="form-label fw-semibold">
+      <i class="bi bi-tags-fill me-1 text-warning"></i>
+      Catégories (tags)
+    </label>
+
+    <%# Grille de cases à cocher pour sélectionner un ou plusieurs tags %>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-2">
+      <% @tags.each do |tag| %>
+        <div class="col">
+          <%# Chaque tag est une case à cocher (checkbox) %>
+          <div class="form-check form-check-inline border rounded px-3 py-2 w-100">
+            <%# `check_box_tag` avec `tag_ids[]` envoie un tableau d'IDs au controller %>
+            <%= check_box_tag "gossip[tag_ids][]",
+                              tag.id,
+                              gossip.tag_ids.include?(tag.id),  # Pré-coche si déjà sélectionné
+                              class: "form-check-input",
+                              id: "tag_#{tag.id}" %>
+
+            <%# Label cliquable associé à la case %>
+            <label class="form-check-label" for="tag_<%= tag.id %>">
+              <%= tag.name %>
+            </label>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <%# Champ caché pour envoyer un tableau vide si aucun tag n'est sélectionné %>
+    <%# Sans ce champ, Rails ne saurait pas différencier "aucun tag" de "champ absent" %>
+    <%= hidden_field_tag "gossip[tag_ids][]", "" %>
+
+    <div class="form-text">Sélectionne un ou plusieurs tags pour catégoriser ton potin.</div>
+  </div>
+  <%# ──── FIN SÉLECTION TAGS ────────────────────────────────────────────────── %>
+
+  <%# ──── BOUTONS D'ACTION ─────────────────────────────────────────────────── %>
+  <div class="d-flex gap-2">
+    <%# Bouton de soumission du formulaire %>
+    <%= form.submit class: "btn btn-danger btn-lg px-5" %>
+
+    <%# Lien d'annulation : retour vers la liste des gossips %>
+    <%= link_to "Annuler", gossips_path, class: "btn btn-outline-secondary btn-lg" %>
+  </div>
+  <%# ──── FIN BOUTONS ───────────────────────────────────────────────────────── %>
+
+<% end %>

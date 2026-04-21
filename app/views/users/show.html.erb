@@ -1,0 +1,120 @@
+<%# app/views/users/show.html.erb — Profil public d'un utilisateur %>
+<%# Affiche toutes les informations de l'utilisateur et ses gossips %>
+
+<%# Définit le titre de l'onglet du navigateur avec le nom complet de l'utilisateur %>
+<% content_for :title, @user.full_name %>
+
+<%# Fil d'Ariane %>
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><%= link_to "Potins", gossips_path %></li>
+    <li class="breadcrumb-item active" aria-current="page"><%= @user.full_name %></li>
+  </ol>
+</nav>
+
+<%# ──── CARTE PROFIL UTILISATEUR ──────────────────────────────────────────── %>
+<div class="card shadow border-0 mb-5">
+  <div class="card-body p-4">
+    <div class="row align-items-center">
+
+      <%# Colonne de l'avatar généré depuis les initiales %>
+      <div class="col-auto">
+        <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center fw-bold shadow"
+             style="width: 80px; height: 80px; font-size: 2rem;">
+          <%# Premières lettres du prénom et du nom en majuscule %>
+          <%= @user.first_name[0].upcase %><%= @user.last_name[0].upcase %>
+        </div>
+      </div>
+
+      <%# Colonne des informations principales %>
+      <div class="col">
+        <%# Nom complet de l'utilisateur %>
+        <h1 class="h2 fw-bold mb-1"><%= @user.full_name %></h1>
+
+        <%# Ville de l'utilisateur — lien vers la page show de la ville %>
+        <div class="mb-1 text-muted">
+          <i class="bi bi-geo-alt-fill text-danger me-1"></i>
+          <%= link_to @user.city.name, city_path(@user.city), class: "text-decoration-none text-muted fw-semibold" %>
+        </div>
+
+        <%# Âge de l'utilisateur (affiché seulement si renseigné et non nul) %>
+        <% if @user.age.present? && @user.age > 0 %>
+          <div class="text-muted small">
+            <i class="bi bi-calendar-event me-1"></i>
+            <%= @user.age %> ans
+          </div>
+        <% end %>
+      </div>
+
+      <%# Colonne de l'email (alignée à droite) %>
+      <div class="col-auto text-end">
+        <a href="mailto:<%= @user.email %>" class="btn btn-outline-dark btn-sm">
+          <i class="bi bi-envelope-fill me-1"></i>
+          <%= @user.email %>
+        </a>
+      </div>
+    </div>
+
+    <%# Description / biographie de l'utilisateur (affichée si renseignée) %>
+    <% if @user.description.present? %>
+      <hr class="my-3">
+      <p class="mb-0 text-secondary"><%= @user.description %></p>
+    <% end %>
+  </div>
+
+  <%# Pied de carte : statistiques de l'utilisateur %>
+  <div class="card-footer bg-light d-flex gap-4 py-2">
+    <%# Nombre de gossips publiés %>
+    <div class="text-center">
+      <div class="fw-bold text-danger fs-5"><%= @gossips.count %></div>
+      <div class="text-muted small">Potins publiés</div>
+    </div>
+    <%# Nombre total de commentaires reçus sur ses gossips %>
+    <div class="text-center">
+      <div class="fw-bold text-secondary fs-5"><%= @user.comments.count %></div>
+      <div class="text-muted small">Commentaires écrits</div>
+    </div>
+  </div>
+</div>
+<%# ──── FIN CARTE PROFIL ──────────────────────────────────────────────────── %>
+
+<%# ──── LISTE DES GOSSIPS DE L'UTILISATEUR ──────────────────────────────── %>
+<h2 class="h4 fw-bold mb-3">
+  <i class="bi bi-chat-dots-fill text-danger me-2"></i>
+  Les potins de <%= @user.first_name %>
+</h2>
+
+<% if @gossips.any? %>
+  <%# Grille de cartes de gossips (même structure que l'index) %>
+  <div class="row row-cols-1 row-cols-md-2 g-3">
+    <% @gossips.each do |gossip| %>
+      <div class="col">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-body">
+            <%# Titre du gossip — lien vers sa page show %>
+            <h5 class="card-title fw-bold">
+              <%= link_to gossip.title, gossip_path(gossip), class: "text-decoration-none text-dark" %>
+            </h5>
+            <%# Extrait du contenu %>
+            <p class="card-text text-muted"><%= truncate(gossip.content, length: 100) %></p>
+          </div>
+          <%# Pied : date et nombre de commentaires %>
+          <div class="card-footer bg-transparent d-flex justify-content-between">
+            <small class="text-muted"><%= gossip.created_at.strftime("%d %b %Y") %></small>
+            <span class="badge bg-secondary">
+              <i class="bi bi-chat-fill me-1"></i>
+              <%= gossip.comments.count %>
+            </span>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+<% else %>
+  <%# Message si l'utilisateur n'a encore posté aucun gossip %>
+  <div class="text-center py-4 border rounded text-muted">
+    <i class="bi bi-chat-square display-4"></i>
+    <p class="mt-2"><%= @user.first_name %> n'a pas encore partagé de potins.</p>
+  </div>
+<% end %>

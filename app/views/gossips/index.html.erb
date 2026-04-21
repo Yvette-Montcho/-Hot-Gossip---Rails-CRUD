@@ -1,0 +1,99 @@
+<%# app/views/gossips/index.html.erb — Page d'accueil : liste de tous les potins %>
+<%# Affiche tous les gossips sous forme de cartes Bootstrap avec leur nombre de commentaires %>
+
+<%# Définit le titre de l'onglet du navigateur pour cette page %>
+<% content_for :title, "Tous les potins" %>
+
+<%# ──── EN-TÊTE JUMBOTRON ─────────────────────────────────────────────────── %>
+<div class="p-5 mb-4 bg-dark text-white rounded-3 shadow">
+  <div class="container-fluid py-2">
+    <%# Titre principal de la page d'accueil %>
+    <h1 class="display-5 fw-bold">🔥 Hot Gossip</h1>
+
+    <%# Sous-titre descriptif de l'application %>
+    <p class="col-md-8 fs-4">Le réseau où tous les potins se retrouvent. Lis, réagis, commente !</p>
+
+    <%# Bouton d'appel à l'action : redirige vers le formulaire de création de gossip %>
+    <%= link_to "Partager un potin !", new_gossip_path, class: "btn btn-warning btn-lg fw-bold" %>
+  </div>
+</div>
+<%# ──── FIN JUMBOTRON ─────────────────────────────────────────────────────── %>
+
+<%# ──── TITRE DE SECTION ──────────────────────────────────────────────────── %>
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <%# Titre de la liste avec le nombre total de gossips %>
+  <h2 class="h4 fw-bold mb-0">
+    <i class="bi bi-chat-dots-fill text-danger me-2"></i>
+    <%= pluralize(@gossips.count, "potin", "potins") %> <%# Singulier/pluriel automatique %>
+  </h2>
+</div>
+
+<%# ──── LISTE DES GOSSIPS ─────────────────────────────────────────────────── %>
+<% if @gossips.any? %>
+  <%# Grille Bootstrap responsive : 1 colonne sur mobile, 2 sur tablette, 3 sur desktop %>
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+
+    <%# Itération sur chaque gossip pour afficher une carte %>
+    <% @gossips.each do |gossip| %>
+      <div class="col">
+        <%# Carte Bootstrap avec ombre légère et hauteur totale (h-100) pour aligner les cartes %>
+        <div class="card h-100 shadow-sm border-0">
+
+          <%# En-tête de la carte : catégorie (tags) %>
+          <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
+            <%# Affiche les tags sous forme de badges, ou "Non classé" si aucun tag %>
+            <div>
+              <% if gossip.tags.any? %>
+                <% gossip.tags.each do |tag| %>
+                  <%# Badge Bootstrap pour chaque tag %>
+                  <span class="badge bg-light text-dark me-1"><%= tag.name %></span>
+                <% end %>
+              <% else %>
+                <span class="badge bg-secondary">Non classé</span>
+              <% end %>
+            </div>
+
+            <%# Date de publication formatée en français (ex : "20 janv. 2024") %>
+            <small class="opacity-75"><%= gossip.created_at.strftime("%d %b %Y") %></small>
+          </div>
+
+          <%# Corps de la carte %>
+          <div class="card-body d-flex flex-column">
+            <%# Titre du gossip : lien vers sa page show %>
+            <h5 class="card-title fw-bold">
+              <%= link_to gossip.title, gossip_path(gossip), class: "text-decoration-none text-dark stretched-link" %>
+            </h5>
+
+            <%# Extrait du contenu (truncate limite à 120 caractères avec "...") %>
+            <p class="card-text text-muted flex-grow-1">
+              <%= truncate(gossip.content, length: 120) %>
+            </p>
+          </div>
+
+          <%# Pied de carte : auteur, ville et compteur de commentaires %>
+          <div class="card-footer bg-transparent border-top d-flex justify-content-between align-items-center">
+            <%# Lien vers le profil de l'auteur %>
+            <small class="text-muted">
+              <i class="bi bi-person-fill me-1"></i>
+              <%= link_to gossip.user.full_name, user_path(gossip.user), class: "text-decoration-none text-muted fw-bold" %>
+            </small>
+
+            <%# Compteur de commentaires avec icône bulle %>
+            <span class="badge bg-secondary">
+              <i class="bi bi-chat-fill me-1"></i>
+              <%= gossip.comments.count %> commentaire<%= gossip.comments.count > 1 ? "s" : "" %>
+            </span>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+<% else %>
+  <%# Message affiché si aucun gossip n'existe encore en base de données %>
+  <div class="text-center py-5">
+    <i class="bi bi-chat-square-dots display-1 text-muted"></i>
+    <p class="mt-3 text-muted fs-5">Aucun potin pour le moment. Sois le premier à en partager un !</p>
+    <%= link_to "Partager un potin", new_gossip_path, class: "btn btn-danger btn-lg mt-2" %>
+  </div>
+<% end %>

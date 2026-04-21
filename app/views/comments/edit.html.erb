@@ -1,0 +1,88 @@
+<%# app/views/comments/edit.html.erb — Page de modification d'un commentaire %>
+<%# Affiche un formulaire pré-rempli et un bouton de suppression du commentaire %>
+
+<%# Définit le titre de l'onglet du navigateur %>
+<% content_for :title, "Modifier le commentaire" %>
+
+<%# Fil d'Ariane pour la navigation contextuelle %>
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <%# Lien vers la liste des gossips %>
+    <li class="breadcrumb-item"><%= link_to "Potins", gossips_path %></li>
+    <%# Lien vers le gossip parent du commentaire %>
+    <li class="breadcrumb-item"><%= link_to @gossip.title, gossip_path(@gossip) %></li>
+    <%# Page courante %>
+    <li class="breadcrumb-item active" aria-current="page">Modifier le commentaire</li>
+  </ol>
+</nav>
+
+<%# Titre de la page %>
+<h1 class="h3 fw-bold mb-4">
+  <i class="bi bi-pencil-square text-warning me-2"></i>
+  Modifier le commentaire
+</h1>
+
+<%# Carte contenant le formulaire de modification %>
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-body p-4">
+
+    <%# Contexte du gossip parent (rappel visuel) %>
+    <div class="alert alert-light border mb-4">
+      <small class="text-muted">Commentaire sur le potin :</small>
+      <div class="fw-bold"><%= @gossip.title %></div>
+    </div>
+
+    <%# Formulaire de modification du commentaire %>
+    <%# `form_with model: [@gossip, @comment]` génère automatiquement un PATCH vers /gossips/:gossip_id/comments/:id %>
+    <%= form_with model: [@gossip, @comment], local: true do |form| %>
+
+      <%# Affiche les erreurs de validation si présentes %>
+      <% if @comment.errors.any? %>
+        <div class="alert alert-danger">
+          <% @comment.errors.full_messages.each do |msg| %>
+            <div><i class="bi bi-x-circle me-1"></i><%= msg %></div>
+          <% end %>
+        </div>
+      <% end %>
+
+      <%# Champ de texte pré-rempli avec le contenu actuel du commentaire %>
+      <div class="mb-4">
+        <%= form.label :content, "Contenu du commentaire", class: "form-label fw-semibold" %>
+        <%= form.text_area :content,
+                           class: "form-control #{'is-invalid' if @comment.errors[:content].any?}",
+                           rows: 5 %>
+      </div>
+
+      <%# Boutons d'action du formulaire %>
+      <div class="d-flex gap-2">
+        <%# Bouton de sauvegarde des modifications %>
+        <%= form.submit "Sauvegarder les modifications", class: "btn btn-warning fw-bold" %>
+
+        <%# Lien de retour vers le gossip sans sauvegarder %>
+        <%= link_to "Annuler", gossip_path(@gossip), class: "btn btn-outline-secondary" %>
+      </div>
+    <% end %>
+  </div>
+</div>
+
+<%# ──── ZONE DE SUPPRESSION DU COMMENTAIRE ────────────────────────────────── %>
+<%# Section distincte pour éviter une suppression accidentelle %>
+<div class="card border-danger shadow-sm">
+  <div class="card-header bg-danger text-white fw-bold">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+    Zone dangereuse
+  </div>
+  <div class="card-body d-flex justify-content-between align-items-center">
+    <div>
+      <p class="mb-0 fw-semibold">Supprimer ce commentaire</p>
+      <small class="text-muted">Cette action est irréversible. Le commentaire sera définitivement supprimé.</small>
+    </div>
+
+    <%# Bouton de suppression — envoie une requête DELETE vers /gossips/:gossip_id/comments/:id %>
+    <%= link_to gossip_comment_path(@gossip, @comment),
+                data: { turbo_method: :delete, turbo_confirm: "Supprimer définitivement ce commentaire ?" },
+                class: "btn btn-danger" do %>
+      <i class="bi bi-trash3-fill me-1"></i> Supprimer
+    <% end %>
+  </div>
+</div>

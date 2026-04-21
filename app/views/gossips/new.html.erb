@@ -1,0 +1,35 @@
+<%# app/views/gossips/new.html.erb — Page de création d'un nouveau potin %>
+<%# Appelle le partial _form.html.erb en lui passant le nouvel objet gossip %>
+
+<%# Définit le titre de l'onglet du navigateur %>
+<% content_for :title, "Nouveau potin" %>
+
+<%# Fil d'Ariane (breadcrumb) pour la navigation %>
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <%# Lien vers la liste des gossips %>
+    <li class="breadcrumb-item">
+      <%= link_to "Potins", gossips_path %>
+    </li>
+    <%# Élément actif (page courante) %>
+    <li class="breadcrumb-item active" aria-current="page">Nouveau potin</li>
+  </ol>
+</nav>
+
+<%# Titre principal de la page %>
+<div class="mb-4">
+  <h1 class="h2 fw-bold">
+    <i class="bi bi-plus-circle-fill text-danger me-2"></i>
+    Partager un nouveau potin
+  </h1>
+  <%# Sous-titre d'encouragement %>
+  <p class="text-muted">Remplis le formulaire ci-dessous et balance tout ce que tu sais !</p>
+</div>
+
+<%# Carte Bootstrap contenant le formulaire %>
+<div class="card shadow-sm border-0">
+  <div class="card-body p-4">
+    <%# Inclusion du partial _form.html.erb — `gossip: @gossip` passe l'objet au partial %>
+    <%= render "form", gossip: @gossip %>
+  </div>
+</div>

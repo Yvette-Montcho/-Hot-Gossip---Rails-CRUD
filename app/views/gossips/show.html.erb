@@ -1,0 +1,180 @@
+<%# app/views/gossips/show.html.erb — Page de détail d'un potin %>
+<%# Affiche : titre, contenu, auteur, ville, tags, boutons d'action, section commentaires %>
+
+<%# Définit le titre de l'onglet du navigateur avec le titre du gossip %>
+<% content_for :title, @gossip.title %>
+
+<%# Fil d'Ariane pour la navigation %>
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><%= link_to "Potins", gossips_path %></li>
+    <li class="breadcrumb-item active" aria-current="page"><%= truncate(@gossip.title, length: 40) %></li>
+  </ol>
+</nav>
+
+<%# ──── CARTE PRINCIPALE DU GOSSIP ──────────────────────────────────────────── %>
+<div class="card shadow border-0 mb-5">
+
+  <%# En-tête de la carte : tags et date de publication %>
+  <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center py-3">
+    <%# Affichage des tags sous forme de badges, ou "Non classé" si aucun %>
+    <div>
+      <% if @gossip.tags.any? %>
+        <% @gossip.tags.each do |tag| %>
+          <span class="badge bg-light text-dark me-1 fs-6"><%= tag.name %></span>
+        <% end %>
+      <% else %>
+        <span class="badge bg-secondary">Non classé</span>
+      <% end %>
+    </div>
+
+    <%# Date de publication formatée %>
+    <small class="opacity-75">
+      <i class="bi bi-calendar3 me-1"></i>
+      <%= @gossip.created_at.strftime("%d %B %Y à %H:%M") %>
+    </small>
+  </div>
+
+  <%# Corps de la carte : titre et contenu du gossip %>
+  <div class="card-body p-4">
+    <%# Titre du gossip %>
+    <h1 class="h2 fw-bold mb-3"><%= @gossip.title %></h1>
+
+    <%# Ligne d'informations sur l'auteur et la ville %>
+    <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom">
+      <%# Avatar généré automatiquement depuis les initiales de l'auteur %>
+      <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center fw-bold"
+           style="width: 48px; height: 48px; flex-shrink: 0; font-size: 1.1rem;">
+        <%= @gossip.user.first_name[0].upcase %><%= @gossip.user.last_name[0].upcase %>
+      </div>
+
+      <div>
+        <%# Lien vers le profil de l'auteur %>
+        <div class="fw-bold">
+          <%= link_to @gossip.user.full_name, user_path(@gossip.user), class: "text-decoration-none text-dark" %>
+        </div>
+        <%# Lien vers la ville de l'auteur %>
+        <div class="text-muted small">
+          <i class="bi bi-geo-alt-fill me-1 text-danger"></i>
+          <%= link_to @gossip.city.name, city_path(@gossip.city), class: "text-decoration-none text-muted" %>
+        </div>
+      </div>
+    </div>
+
+    <%# Contenu complet du gossip — `simple_format` préserve les sauts de ligne %>
+    <div class="fs-5 lh-lg">
+      <%= simple_format @gossip.content %>
+    </div>
+  </div>
+
+  <%# Pied de carte : boutons d'action (modifier / supprimer) %>
+  <div class="card-footer bg-transparent d-flex gap-2 justify-content-end py-3">
+    <%# Bouton vers la page d'édition du gossip %>
+    <%= link_to edit_gossip_path(@gossip), class: "btn btn-outline-warning" do %>
+      <i class="bi bi-pencil-fill me-1"></i> Modifier ce potin
+    <% end %>
+
+    <%# Bouton de suppression avec confirmation JavaScript (évite les suppressions accidentelles) %>
+    <%# `data-turbo-method: :delete` envoie une requête DELETE sans JavaScript supplémentaire %>
+    <%= link_to gossip_path(@gossip),
+                data: { turbo_method: :delete, turbo_confirm: "Supprimer ce potin définitivement ? Cette action est irréversible !" },
+                class: "btn btn-danger" do %>
+      <i class="bi bi-trash3-fill me-1"></i> Supprimer
+    <% end %>
+  </div>
+</div>
+<%# ──── FIN CARTE GOSSIP ─────────────────────────────────────────────────────── %>
+
+<%# ──── SECTION COMMENTAIRES ──────────────────────────────────────────────────── %>
+<div class="row">
+  <%# Colonne principale : liste des commentaires existants %>
+  <div class="col-lg-8">
+    <h3 class="h4 fw-bold mb-3">
+      <i class="bi bi-chat-dots-fill text-secondary me-2"></i>
+      <%# Titre dynamique avec le compteur de commentaires %>
+      <%= pluralize(@comments.count, "commentaire", "commentaires") %>
+    </h3>
+
+    <% if @comments.any? %>
+      <%# Liste des commentaires du plus ancien au plus récent %>
+      <% @comments.each do |comment| %>
+        <div class="card mb-3 border-start border-4 border-secondary border-top-0 border-end-0 border-bottom-0 shadow-sm">
+          <div class="card-body">
+            <%# En-tête du commentaire : auteur et date %>
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div class="d-flex align-items-center gap-2">
+                <%# Mini-avatar avec initiales de l'auteur du commentaire %>
+                <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center fw-bold"
+                     style="width: 32px; height: 32px; flex-shrink: 0; font-size: 0.8rem;">
+                  <%= comment.user.first_name[0].upcase %><%= comment.user.last_name[0].upcase %>
+                </div>
+                <%# Nom de l'auteur du commentaire %>
+                <strong><%= comment.user.full_name %></strong>
+              </div>
+
+              <%# Date du commentaire %>
+              <small class="text-muted">
+                <i class="bi bi-clock me-1"></i>
+                <%= comment.created_at.strftime("%d %b %Y à %H:%M") %>
+              </small>
+            </div>
+
+            <%# Texte du commentaire %>
+            <p class="mb-2"><%= comment.content %></p>
+
+            <%# Lien vers la page d'édition du commentaire %>
+            <%= link_to edit_gossip_comment_path(@gossip, comment), class: "btn btn-sm btn-outline-secondary" do %>
+              <i class="bi bi-pencil me-1"></i> Modifier
+            <% end %>
+
+            <%# Bouton de suppression du commentaire (depuis la page edit du commentaire) %>
+          </div>
+        </div>
+      <% end %>
+
+    <% else %>
+      <%# Message si aucun commentaire n'existe encore pour ce gossip %>
+      <div class="text-center py-4 text-muted border rounded">
+        <i class="bi bi-chat-square display-4"></i>
+        <p class="mt-2">Aucun commentaire pour l'instant. Sois le premier à réagir !</p>
+      </div>
+    <% end %>
+  </div>
+
+  <%# Colonne secondaire : formulaire d'ajout de commentaire %>
+  <div class="col-lg-4">
+    <div class="card border-0 shadow-sm sticky-top" style="top: 1rem;">
+      <div class="card-header bg-dark text-white fw-bold">
+        <i class="bi bi-plus-circle me-1"></i> Laisser un commentaire
+      </div>
+      <div class="card-body">
+        <%# Formulaire de création de commentaire — cible l'action create du CommentsController %>
+        <%# L'URL est /gossips/:gossip_id/comments (route imbriquée) %>
+        <%= form_with model: [@gossip, @comment], local: true do |form| %>
+
+          <%# Affiche les erreurs de validation du commentaire si présentes %>
+          <% if @comment.errors.any? %>
+            <div class="alert alert-danger small">
+              <% @comment.errors.full_messages.each do |msg| %>
+                <div><%= msg %></div>
+              <% end %>
+            </div>
+          <% end %>
+
+          <%# Champ texte pour le contenu du commentaire %>
+          <div class="mb-3">
+            <%= form.label :content, "Ton commentaire", class: "form-label fw-semibold" %>
+            <%= form.text_area :content,
+                               class: "form-control #{'is-invalid' if @comment.errors[:content].any?}",
+                               rows: 4,
+                               placeholder: "Dis ce que tu penses de ce potin..." %>
+          </div>
+
+          <%# Bouton de soumission du commentaire %>
+          <%= form.submit "Publier le commentaire", class: "btn btn-dark w-100" %>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>
+<%# ──── FIN SECTION COMMENTAIRES ──────────────────────────────────────────────── %>
